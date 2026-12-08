@@ -1,0 +1,43 @@
+services:
+  router:
+    image: python:3.12-slim
+    working_dir: /srv
+    volumes: [".:/srv"]
+    environment:
+      PORT: "8701"
+    command: python -m switchyard.services.router
+  scribe:
+    image: python:3.12-slim
+    working_dir: /srv
+    volumes: [".:/srv"]
+    environment:
+      PORT: "8702"
+    command: python -m switchyard.services.scribe
+  planner:
+    image: python:3.12-slim
+    working_dir: /srv
+    volumes: [".:/srv"]
+    environment:
+      PORT: "8703"
+    command: python -m switchyard.services.planner
+  debugger:
+    image: python:3.12-slim
+    working_dir: /srv
+    volumes: [".:/srv"]
+    environment:
+      PORT: "8704"
+    command: python -m switchyard.services.debugger
+  edge:
+    image: python:3.12-slim
+    working_dir: /srv
+    volumes: [".:/srv"]
+    environment:
+      PORT: "8700"
+      ROUTER_URL: http://router:8701
+      SCRIBE_URL: http://scribe:8702
+      PLANNER_URL: http://planner:8703
+      DEBUGGER_URL: http://debugger:8704
+      SWITCHYARD_LOG: /srv/var/transcript.jsonl
+    command: python -m switchyard.services.edge
+    ports: ["8700:8700"]
+    depends_on: [router, scribe, planner, debugger]
